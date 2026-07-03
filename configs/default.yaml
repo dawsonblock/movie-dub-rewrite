@@ -1,0 +1,8 @@
+# Default stage selection for the movie-dub engine.
+# Each key is a canonical stage name; each value is a registered
+# implementation name (see `python -m engine --list-stages`).
+ingest: ingest
+stt: stt_default
+translate: translate_default
+voice: voice_qwen3
+mux: mux_default

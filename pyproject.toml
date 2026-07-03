@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "movie-dub"
+version = "0.1.0"
+description = "Modular, swap-friendly, Mac-first dubbing engine"
+requires-python = ">=3.12"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Movie-dub" }]
+# Lean core: only what the engine package itself imports at runtime.
+# Heavy ML deps (torch, whisper, mlx-audio) are optional extras so CI can
+# run the swap-test + unit suite without downloading models.
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Full pipeline (real STT/TTS). Install only on the model host.
+full = [
+    "ffmpeg-python>=0.2",
+    "openai-whisper>=20231117",
+    "mlx-audio>=0.1",
+    "soundfile>=0.12",
+    "librosa>=0.10",
+    "srt>=3.5",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+    "black>=24.0",
+    "mypy>=1.8",
+]
+f5tts = [
+    "f5-tts-mlx>=0.1",
+]
+
+[project.scripts]
+movie-dub = "engine.cli:main"
+
+# Entry-point stage registry (D5). Third-party plugins can register new
+# stage implementations by adding entries here.
+[project.entry-points."engine.stages"]
+ingest = "engine.stages._builtin:_ingest"
+stt_default = "engine.stages._builtin:_stt_default"
+translate_default = "engine.stages._builtin:_translate_default"
+voice_qwen3 = "engine.stages._builtin:_voice_qwen3"
+mux_default = "engine.stages._builtin:_mux_default"
+stt_mock = "engine.stages._builtin:_stt_mock"
+voice_mock = "engine.stages._builtin:_voice_mock"
+voice_f5tts = "engine.stages._builtin:_voice_f5tts"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+engine = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["src/engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"

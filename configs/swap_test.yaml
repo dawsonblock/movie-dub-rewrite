@@ -1,0 +1,7 @@
+# Swap-test config: replaces STT with a deterministic mock and TTS with the
+# f5-tts backend. Used by tests/e2e/test_swap_stages.py (D5 acceptance).
+ingest: ingest
+stt: stt_mock
+translate: translate_default
+voice: voice_f5tts
+mux: mux_default
