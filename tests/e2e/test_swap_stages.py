@@ -22,7 +22,7 @@ async def test_swap_stages_pass_timing_asserts(tmp_path):
     assert cfg["voice"] == "voice_f5tts"
 
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path, output_path=tmp_path / "dub.mp4")
-    result = await run_pipeline(payload, cfg)
+    result = await run_pipeline(payload, cfg, progress=False)
 
     # All five stages ran.
     assert set(result.stage_timings) == {"ingest", "stt", "translate", "voice", "mux"}
@@ -49,7 +49,7 @@ async def test_swap_to_voice_mock(tmp_path):
     cfg = load_config(SWAP_CONFIG)
     cfg["voice"] = "voice_mock"
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path)
-    result = await run_pipeline(payload, cfg)
+    result = await run_pipeline(payload, cfg, progress=False)
     for s in result.payload.segments:
         assert s.tts_audio is not None
         assert s.tts_audio.name.startswith("seg_")  # mock naming, not f5_

@@ -30,6 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--queue-maxsize", type=int, default=8, help="backpressure bound (D4)")
     p.add_argument(
+        "--no-progress", action="store_true", help="disable live progress display (rich/plain)"
+    )
+    p.add_argument(
         "--list-stages", action="store_true", help="list available stage implementations and exit"
     )
     p.add_argument("-v", "--verbose", action="count", default=0)
@@ -47,6 +50,7 @@ async def _run(args: argparse.Namespace) -> int:
         config=args.config,
         queue_maxsize=args.queue_maxsize,
         profile_memory=args.profile_memory,
+        progress=not args.no_progress,
     )
     payload = Payload(
         video_path=args.input,

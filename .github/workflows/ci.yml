@@ -40,16 +40,16 @@ jobs:
         run: python -m compileall -q src tests
 
       - name: Ruff lint
-        run: ruff check src tests
+        run: python -m ruff check src tests
 
       - name: Black format check
-        run: black --check src tests
+        run: python -m black --check src tests
 
       - name: Mypy strict type-check
-        run: mypy src/engine
+        run: python -m mypy src/engine
 
-      - name: Unit + swap-test suite
-        run: python -m pytest -q
+      - name: Unit + swap-test suite (warnings as errors)
+        run: python -m pytest -q -W error::DeprecationWarning
 
       - name: D1 smoke — pip install ./ + import
         run: |

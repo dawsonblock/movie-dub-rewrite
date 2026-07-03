@@ -18,7 +18,7 @@ def _mock_config() -> dict[str, str]:
 
 async def test_pipeline_runs_all_stages(tmp_path):
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path, output_path=tmp_path / "out.mp4")
-    result = await run_pipeline(payload, _mock_config())
+    result = await run_pipeline(payload, _mock_config(), progress=False)
     assert set(result.stage_timings) == {"ingest", "stt", "translate", "voice", "mux"}
     for t in result.stage_timings.values():
         assert t >= 0.0
@@ -45,7 +45,7 @@ async def test_pipeline_unknown_impl_raises():
 
 async def test_pipeline_profile_memory(tmp_path):
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path)
-    result = await run_pipeline(payload, _mock_config(), profile_memory=True)
+    result = await run_pipeline(payload, _mock_config(), profile_memory=True, progress=False)
     assert result.memory_snapshots is not None
     assert len(result.memory_snapshots) == 5
 
@@ -53,5 +53,5 @@ async def test_pipeline_profile_memory(tmp_path):
 async def test_pipeline_backpressure_queue_maxsize(tmp_path):
     # queue_maxsize=1 still works (sequential consumption never blocks).
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path)
-    result = await run_pipeline(payload, _mock_config(), queue_maxsize=1)
+    result = await run_pipeline(payload, _mock_config(), queue_maxsize=1, progress=False)
     assert result.payload.segments  # non-empty

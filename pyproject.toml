@@ -35,6 +35,8 @@ dev = [
     "ruff>=0.4",
     "black>=24.0",
     "mypy>=1.8",
+    "rich>=13.0",
+    "types-PyYAML>=6.0",
 ]
 f5tts = [
     "f5-tts-mlx>=0.1",
@@ -98,4 +100,8 @@ files = ["src/engine"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-q"
+addopts = "-q -W error::DeprecationWarning"
+filterwarnings = [
+    "error::DeprecationWarning",
+    "ignore::pytest.PytestUnraisableExceptionWarning",
+]

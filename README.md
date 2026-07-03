@@ -33,6 +33,7 @@ CLI:
 movie-dub --input video.mp4 --output dubbed.mp4 --config configs/default.yaml
 movie-dub --list-stages
 movie-dub --input video.mp4 --profile-memory   # tracemalloc top-20 at stage boundaries
+movie-dub --input video.mp4 --no-progress       # silent mode (no rich/plain progress UI)
 ```
 
 ## Swap a backend (D5)
@@ -65,23 +66,23 @@ Third-party plugins register new stages via entry points in their own
 ## Verification
 
 ```bash
-ruff check src tests
-black --check src tests
-mypy src/engine
-pytest -q                       # 23 tests incl. D5 swap-test
-RUN_SLOW=1 pytest -q tests/e2e/test_large_file.py  # 10k-segment soak
+make check                      # ruff + mypy + pytest (full gate)
+make test                       # pytest only (39 tests, 1 skipped soak)
+make soak                       # 10k-segment soak test (RUN_SLOW=1)
+make fix                        # auto-fix lint + format
 ```
 
 CI (`.github/workflows/ci.yml`) runs the full gate on a
-`{ubuntu-22.04, macos-14}` matrix.
+`{ubuntu-22.04, macos-14}` matrix with warnings-as-errors.
 
 ## Status
 
 - **D1** pip-installable `src/engine/` package ✅
-- **D2** ≤ 70 dependencies (19 installed, core = pyyaml) ✅
-- **D3** CI matrix green (lint + type + unit) ✅
-- **D4** backpressure + `--profile-memory` scaffolding; large-file soak test ✅ (real 60-min 4K RSS bound pending model-host wiring)
+- **D2** ≤ 70 dependencies (41 installed, core = pyyaml) ✅
+- **D3** CI matrix green (lint + type + unit, warnings-as-errors) ✅
+- **D4** backpressure + `--profile-memory` + large-file soak test ✅ (real 60-min 4K RSS bound pending model-host)
 - **D5** modular 5-stage pipeline, YAML + entry-point swappable, f5-tts swap-test passing ✅
+- **Stretch** rich progress UI, GPU/MPS batcher utility ✅
 
 ### Pending (next sessions)
 

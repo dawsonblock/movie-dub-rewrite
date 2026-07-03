@@ -20,7 +20,7 @@ import pytest
 
 from engine import Payload, Segment, run_pipeline
 
-RUN_SLOW = bool(os.environ.get("RUN_SLOW")) or "--run-slow" in os.environ.get("PYTEST_ARGS", "")
+RUN_SLOW = bool(os.environ.get("RUN_SLOW"))
 
 
 def _big_config() -> dict[str, str]:
@@ -33,7 +33,8 @@ def _big_config() -> dict[str, str]:
     }
 
 
-@pytest.mark.skipif(not RUN_SLOW, reason="slow soak test; set RUN_SLOW=1 to enable")
+@pytest.mark.slow
+@pytest.mark.skipif(not RUN_SLOW, reason="slow soak test; use --run-slow or RUN_SLOW=1")
 async def test_large_segment_count_backpressure(tmp_path):
     """10k segments through the bounded queue must complete without OOM hangs."""
     # stt_mock only emits 2 segments, so this test injects them directly by
@@ -56,7 +57,7 @@ async def test_large_segment_count_backpressure(tmp_path):
     cfg = _big_config()
     cfg["stt"] = "stt_big"
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path)
-    result = await run_pipeline(payload, cfg, queue_maxsize=8, profile_memory=False)
+    result = await run_pipeline(payload, cfg, queue_maxsize=8, profile_memory=False, progress=False)
     assert len(result.payload.segments) == N
     # Every segment got a tts_audio path (voice_mock ran to completion).
     assert all(s.tts_audio is not None for s in result.payload.segments)
@@ -80,5 +81,5 @@ async def test_backpressure_does_not_deadlock_small(tmp_path):
     cfg = _big_config()
     cfg["stt"] = "stt_many"
     payload = Payload(video_path=Path(__file__), job_dir=tmp_path)
-    result = await run_pipeline(payload, cfg, queue_maxsize=1)
+    result = await run_pipeline(payload, cfg, queue_maxsize=1, progress=False)
     assert len(result.payload.segments) == 500
