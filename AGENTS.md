@@ -41,12 +41,19 @@ Clean-room rewrite of Movie-dub v0.7-audio-quality. The original repo
 
 ## Pending work
 
-- `stt_default`, `voice_qwen3`, `mux_default` are thin placeholders. They
-  must be wired to the pyVideoTrans subprocess bridge (reference impl in
-  the original repo's `scripts/run_personal_dub.py`) before the proof gate
-  can run end-to-end.
+- `stt_default`, `translate_default`, `voice_qwen3`, `mux_default` are now
+  wired to the pyVideoTrans subprocess bridge. They require:
+  - `MOVIE_DUB_ROOT` env var pointing to the original Movie-dub repo (or
+    the repo at `../Movie-dub` as a sibling).
+  - The pyvt venv at `$MOVIE_DUB_ROOT/pyvideotrans-main/.venv/` (from `make setup-pyvt`).
+  - ffmpeg in pyvt bundle, PATH, or Homebrew.
+  - The Qwen3 bridge at `$MOVIE_DUB_ROOT/bridge/qwen3_segment_tts.py`.
+  - The Qwen3 model (local dir or HF download).
 - `voice_f5tts` gracefully falls back to mock behaviour when
   `videotrans.tts._f5tts` is unavailable (CI has no models). The real
   f5-tts path activates once the pyvt package is vendored/installed.
+- Mock stages (`stt_mock`, `translate_mock`, `voice_mock`, `mux_mock`) are
+  for tests/CI only. The `configs/swap_test.yaml` uses mocks + `voice_f5tts`
+  so the D5 swap-test passes without models.
 - Phase 2 dependency surgery on the original pyvt 250+ pinned deps is
-  deferred until the subprocess bridge is wired.
+  deferred until the subprocess bridge is exercised end-to-end.

@@ -2,6 +2,6 @@
 # f5-tts backend. Used by tests/e2e/test_swap_stages.py (D5 acceptance).
 ingest: ingest
 stt: stt_mock
-translate: translate_default
+translate: translate_mock
 voice: voice_f5tts
-mux: mux_default
+mux: mux_mock

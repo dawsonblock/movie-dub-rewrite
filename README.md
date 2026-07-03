@@ -85,7 +85,6 @@ CI (`.github/workflows/ci.yml`) runs the full gate on a
 
 ### Pending (next sessions)
 
-- Wire `stt_default` / `voice_qwen3` / `mux_default` to the real pyVideoTrans
-  subprocess bridge (currently thin placeholders) so the proof gate can run.
 - Run the real 60-min 4K transcode soak and tune `queue_maxsize` empirically.
 - Phase 2 dependency surgery on the vendored pyvt dep set (250+ pins → minimal core).
+- Enable the CI proof gate once the default stages are exercised end-to-end on a model host.

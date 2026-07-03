@@ -27,9 +27,9 @@ def _big_config() -> dict[str, str]:
     return {
         "ingest": "ingest",
         "stt": "stt_mock",
-        "translate": "translate_default",
+        "translate": "translate_mock",
         "voice": "voice_mock",
-        "mux": "mux_default",
+        "mux": "mux_mock",
     }
 
 
@@ -72,9 +72,7 @@ async def test_backpressure_does_not_deadlock_small(tmp_path):
     @stages.register("stt_many")
     def _many() -> stages.Stage:
         async def run(payload: Payload) -> Payload:
-            segs = tuple(
-                Segment(index=i, start=float(i), end=float(i + 1)) for i in range(500)
-            )
+            segs = tuple(Segment(index=i, start=float(i), end=float(i + 1)) for i in range(500))
             return payload.evolve(segments=segs)
 
         return run

@@ -10,9 +10,9 @@ def _mock_config() -> dict[str, str]:
     return {
         "ingest": "ingest",
         "stt": "stt_mock",
-        "translate": "translate_default",
+        "translate": "translate_mock",
         "voice": "voice_mock",
-        "mux": "mux_default",
+        "mux": "mux_mock",
     }
 
 
