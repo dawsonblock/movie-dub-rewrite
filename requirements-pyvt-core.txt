@@ -1,0 +1,37 @@
+# Minimal dependencies for the pyVideoTrans venv (Python 3.10).
+#
+# This file replaces the 250+ pinned deps in pyvideotrans-main/pyproject.toml
+# with only what the engine's default STT + STS subprocess path needs.
+# Install into the pyvt venv:
+#   pyvt-venv/bin/pip install -r requirements-pyvt-core.txt
+#
+# Generated from import-graph analysis of cli.py --task stt / --task sts.
+# Cloud translation SDKs, 30+ TTS engines, Qt GUI, and pyannote diarization
+# deps are excluded — add them back only if you use those features.
+
+# --- STT (speech-to-text) ---
+openai-whisper>=20231117          # Whisper ASR (recogn_type 1)
+faster-whisper>=1.0               # faster-whisper backend (recogn_type 0)
+zhconv>=1.4                       # Chinese text conversion
+pydub>=0.25                       # Audio processing in whisper backend
+
+# --- STS (subtitle translation) ---
+requests>=2.31                    # HTTP for Google/Microsoft/Libre translation
+tenacity>=8.0                     # Retry logic for translation APIs
+ctranslate2>=4.0                  # M2M100 local translation backend
+sentencepiece>=0.2                # Tokenization for M2M100
+
+# --- Shared infrastructure ---
+torch>=2.10                       # Required by whisper + M2M100
+torchaudio>=2.10                  # Audio processing for ML models
+transformers>=4.40                # HuggingFace ASR model loading
+huggingface-hub>=0.20             # Model downloads
+numpy>=1.24                       # Numerical ops (pinned by whisper/torch)
+soundfile>=0.12                   # Audio file I/O
+ffmpeg-python>=0.2                # FFmpeg wrapper
+pydantic>=2.0                     # Config validation
+pyyaml>=6.0                       # YAML config
+tqdm>=4.65                        # Progress bars
+packaging>=23.0                   # Version parsing
+filelock>=3.12                    # File locking
+fsspec>=2024.0                    # Filesystem abstraction

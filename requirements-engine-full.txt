@@ -1,0 +1,13 @@
+# Qwen3-TTS bridge + audio build deps for the engine's own Python 3.12.
+#
+# These run in the engine's venv (not the pyvt venv) because Qwen3 uses
+# MLX on Apple Silicon, which requires Python 3.12+.
+#
+# Install: pip install -e ".[full]"  (pulls these via pyproject.toml [full] extra)
+
+mlx-audio>=0.1                    # Qwen3-TTS MLX inference
+mlx>=0.20                         # Apple Silicon ML framework
+soundfile>=0.12                   # Audio file I/O
+librosa>=0.10                     # Audio analysis (pitch, sample rate)
+numpy>=1.26                       # Numerical ops (Python 3.12 wheels)
+srt>=3.5                          # SRT parsing (used by build_audio)

@@ -39,6 +39,23 @@ Clean-room rewrite of Movie-dub v0.7-audio-quality. The original repo
 - Built-in stage impls live in `src/engine/stages/_builtin.py`; the
   `@register` decorator runs at import time (side-effect registration).
 
+## Dependency reduction (Phase 2)
+
+The original pyvt pyproject.toml has 250+ pinned deps. The engine's actual
+code paths need only 27:
+
+- **pyvt venv (Python 3.10):** 21 packages — see `requirements-pyvt-core.txt`
+- **engine venv (Python 3.12):** 6 packages — see `[full]` extra in pyproject.toml
+
+Excluded categories (optional extras or not needed):
+- Qt GUI (PySide6) — CLI-only, no webui
+- 30+ TTS engines — only qwen3-local used
+- Cloud SDKs (Alibaba, Tencent, Azure, Google, Deepgram, ElevenLabs) — `[cloud-translate]` extra
+- Diarization (pyannote-audio + deps) — `[diarization]` extra
+- PyInstaller, Keras, datasets, accelerate, diffusers, peft — not imported in core paths
+
+Full analysis: `docs/dep-reduction.md`.
+
 ## Pending work
 
 - `stt_default`, `translate_default`, `voice_qwen3`, `mux_default` are now
@@ -55,5 +72,5 @@ Clean-room rewrite of Movie-dub v0.7-audio-quality. The original repo
 - Mock stages (`stt_mock`, `translate_mock`, `voice_mock`, `mux_mock`) are
   for tests/CI only. The `configs/swap_test.yaml` uses mocks + `voice_f5tts`
   so the D5 swap-test passes without models.
-- Phase 2 dependency surgery on the original pyvt 250+ pinned deps is
-  deferred until the subprocess bridge is exercised end-to-end.
+- Run the real 60-min 4K transcode soak and tune `queue_maxsize` empirically.
+- Enable the CI proof gate once the default stages are exercised end-to-end on a model host.

@@ -19,12 +19,14 @@ dependencies = [
 
 [project.optional-dependencies]
 # Full pipeline (real STT/TTS). Install only on the model host.
+# These run in the engine's own Python 3.12 venv (Qwen3 uses MLX).
+# The pyvt venv (Python 3.10) deps are in requirements-pyvt-core.txt.
 full = [
-    "ffmpeg-python>=0.2",
-    "openai-whisper>=20231117",
     "mlx-audio>=0.1",
+    "mlx>=0.20",
     "soundfile>=0.12",
     "librosa>=0.10",
+    "numpy>=1.26",
     "srt>=3.5",
 ]
 dev = [
@@ -36,6 +38,19 @@ dev = [
 ]
 f5tts = [
     "f5-tts-mlx>=0.1",
+]
+# Speaker diarization (optional, requires HF_TOKEN + gated pyannote models).
+diarization = [
+    "pyannote-audio>=3.3",
+    "torch>=2.10",
+    "torchaudio>=2.10",
+]
+# Cloud translation backends (optional; default uses Google/Microsoft via requests).
+cloud-translate = [
+    "openai>=1.0",
+    "deepl>=1.15",
+    "httpx>=0.27",
+    "tiktoken>=0.6",
 ]
 
 [project.scripts]
